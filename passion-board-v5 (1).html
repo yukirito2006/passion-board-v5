@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PASSION BOARD ⚡</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Noto+Serif+Thai:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --p:#b47cff;--b:#00d4ff;--pk:#ff2d78;--g:#00ffb3;--a:#ffb830;
+  --bg:#06060f;--bg2:#0c0c1e;--bg3:#111128;--bg4:#181832;
+  --br:rgba(180,124,255,0.15);--br2:rgba(0,212,255,0.15);
+  --radius:14px;--transition:.2s ease;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:#e8e8ff;font-family:'Sarabun',sans-serif;overflow-x:hidden;min-height:100vh;cursor:none}
+
+/* custom cursor */
+#cursor{position:fixed;width:12px;height:12px;background:var(--p);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s,width .2s,height .2s,background .2s;box-shadow:0 0 12px var(--p)}
+#cursor-ring{position:fixed;width:36px;height:36px;border:1.5px solid rgba(180,124,255,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .15s,width .25s,height .25s}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:rgba(180,124,255,.4);border-radius:9px}
+
+/* canvas */
+#canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+/* ignite flash overlay */
+#igniteOverlay{position:fixed;inset:0;z-index:800;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0}
+#igniteOverlay.show{animation:igniteAnim 2s ease-out forwards}
+.ignite-inner{text-align:center;transform:scale(.3);opacity:0}
+#igniteOverlay.show .ignite-inner{animation:igniteScale .5s .1s ease forwards}
+.ignite-emoji{font-size:90px;filter:drop-shadow(0 0 40px var(--p))}
+.ignite-text{font-family:'Bebas Neue',sans-serif;font-size:60px;letter-spacing:10px;color:var(--p);text-shadow:0 0 30px var(--p),0 0 80px rgba(180,124,255,.5)}
+@keyframes igniteAnim{0%{opacity:0}10%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@keyframes igniteScale{to{transform:scale(1);opacity:1}}
+
+/* ticker */
+.ticker{background:rgba(180,124,255,.08);border-bottom:1px solid rgba(180,124,255,.15);overflow:hidden;padding:7px 0;position:relative;z-index:5}
+.ticker-track{display:flex;animation:ticker 35s linear infinite;white-space:nowrap;width:max-content}
+.ticker-track span{font-family:'Noto Serif Thai',serif;font-size:12.5px;color:var(--p);padding:0 2.5rem;opacity:.7}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* layout */
+.app{position:relative;z-index:1;min-height:100vh;padding-bottom:100px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 1.25rem}
+
+/* hero */
+.hero{text-align:center;padding:2rem 1rem 1.5rem;animation:fadeUp .7s ease both}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(50px,9vw,90px);letter-spacing:7px;line-height:1;background:linear-gradient(135deg,var(--p) 0%,var(--b) 50%,var(--pk) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 30px rgba(180,124,255,.4));animation:gradShift 4s ease-in-out infinite alternate}
+@keyframes gradShift{0%{filter:drop-shadow(0 0 20px rgba(180,124,255,.4))}100%{filter:drop-shadow(0 0 40px rgba(0,212,255,.5))}}
+.hero-sub{font-size:11px;letter-spacing:4px;color:rgba(180,124,255,.6);margin-top:4px;text-transform:uppercase}
+.hero-quote{font-family:'Noto Serif Thai',serif;font-size:14px;color:rgba(220,220,255,.7);margin-top:1rem;min-height:22px;transition:opacity .4s}
+
+/* nav */
+.nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:.75rem 1rem;animation:fadeUp .8s ease both}
+.nav-btn{padding:7px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:transparent;color:rgba(255,255,255,.45);font-size:13px;cursor:none;font-family:'Sarabun',sans-serif;font-weight:700;transition:all var(--transition);position:relative;overflow:hidden}
+.nav-btn::before{content:'';position:absolute;inset:0;background:var(--p);opacity:0;transition:opacity var(--transition)}
+.nav-btn:hover::before{opacity:.08}
+.nav-btn.active{background:rgba(180,124,255,.18);border-color:var(--p);color:var(--p);box-shadow:0 0 16px rgba(180,124,255,.3),inset 0 0 16px rgba(180,124,255,.05)}
+
+/* page */
+.page{display:none;animation:fadeUp .35s ease both}
+.page.active{display:block}
+@keyframes fadeUp{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ignite btn */
+.ignite-section{text-align:center;padding:.5rem 0 1.5rem}
+.ignite-btn{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:6px;padding:14px 52px;background:transparent;border:2px solid var(--p);border-radius:999px;color:var(--p);cursor:none;animation:pulseGlow 3s ease-in-out infinite;transition:all var(--transition);position:relative;overflow:hidden}
+.ignite-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--p),var(--b));opacity:0;transition:opacity var(--transition)}
+.ignite-btn:hover::before{opacity:1}
+.ignite-btn:hover{color:#000;box-shadow:0 0 50px var(--p)}
+.ignite-btn span{position:relative;z-index:1}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 20px rgba(180,124,255,.4),inset 0 0 20px rgba(180,124,255,.05)}50%{box-shadow:0 0 35px rgba(0,212,255,.5),inset 0 0 35px rgba(0,212,255,.06)}}
+.ignite-hint{font-size:11px;color:rgba(255,255,255,.18);margin-top:7px;letter-spacing:2px}
+
+/* controls */
+.ctrl-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:1.1rem;padding:0}
+.search-wrap{position:relative;flex:1 1 180px;min-width:140px}
+.search-wrap input{width:100%;background:var(--bg3);border:1px solid var(--br);border-radius:10px;padding:8px 12px 8px 34px;color:#e8e8ff;font-size:13px;font-family:'Sarabun',sans-serif;outline:none;transition:border-color var(--transition)}
+.search-wrap input:focus{border-color:rgba(180,124,255,.5)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.35;pointer-events:none}
+.filter-row{display:flex;gap:5px;flex-wrap:wrap}
+.f-btn{padding:5px 12px;border-radius:999px;background:var(--bg3);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.4);font-size:12px;cursor:none;font-family:'Sarabun',sans-serif;font-weight:700;transition:all var(--transition)}
+.f-btn:hover{background:rgba(180,124,255,.1);color:rgba(180,124,255,.8)}
+.f-btn.active{background:rgba(180,124,255,.2);border-color:var(--p);color:var(--p);box-shadow:0 0 10px rgba(180,124,255,.25)}
+.action-btns{display:flex;gap:6px;flex-wrap:wrap}
+.act-btn{padding:7px 16px;border-radius:10px;font-size:13px;cursor:none;font-family:'Sarabun',sans-serif;font-weight:700;border:1px solid;transition:all var(--transition)}
+.act-btn.primary{background:transparent;border-color:var(--b);color:var(--b)}
+.act-btn.primary:hover{background:var(--b);color:#000;box-shadow:0 0 20px var(--b)}
+.act-btn.secondary{background:transparent;border-color:rgba(0,255,179,.4);color:var(--g)}
+.act-btn.secondary:hover{background:var(--g);color:#000}
+.act-btn.ai-btn{background:linear-gradient(135deg,rgba(180,124,255,.15),rgba(0,212,255,.15));border-color:rgba(180,124,255,.4);color:var(--p)}
+.act-btn.ai-btn:hover{background:linear-gradient(135deg,var(--p),var(--b));color:#000;box-shadow:0 0 20px var(--p)}
+
+/* collection tabs */
+.col-tabs{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.col-tab{padding:5px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:var(--bg3);color:rgba(255,255,255,.4);font-size:12px;cursor:none;font-family:'Sarabun',sans-serif;font-weight:700;transition:all var(--transition);position:relative}
+.col-tab.active{border-color:var(--b);color:var(--b);background:rgba(0,212,255,.1)}
+.col-tab .col-del{position:absolute;top:-4px;right:-4px;width:14px;height:14px;background:var(--pk);border-radius:50%;font-size:9px;display:none;align-items:center;justify-content:center;cursor:none}
+.col-tab:hover .col-del{display:flex}
+.col-add{padding:5px 10px;border-radius:999px;border:1px dashed rgba(255,255,255,.15);background:transparent;color:rgba(255,255,255,.3);font-size:12px;cursor:none;transition:all var(--transition)}
+.col-add:hover{border-color:var(--b);color:var(--b)}
+
+/* main grid */
+.main-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 280px;gap:14px;align-items:start}
+.board-grid{grid-column:span 2;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:11px}
+.sidebar{display:flex;flex-direction:column;gap:11px}
+
+/* cards */
+.card{background:var(--bg3);border:1px solid rgba(180,124,255,.2);border-radius:var(--radius);padding:1.1rem;position:relative;overflow:hidden;transition:transform .2s,box-shadow .25s,border-color .25s;cursor:grab;animation:cardIn .3s ease both}
+@keyframes cardIn{from{transform:scale(.95) translateY(8px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.4),0 0 20px rgba(180,124,255,.2)}
+.card.pinned{border-top:2px solid var(--p)}
+.card.dragging{opacity:.3;transform:scale(.96)}
+.card-glow{position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none;background:radial-gradient(circle at 30% 20%,rgba(180,124,255,.08) 0%,transparent 60%)}
+.card:hover .card-glow{opacity:1}
+
+/* card controls */
+.card-ctrl-bar{position:absolute;top:7px;right:7px;display:flex;gap:3px;opacity:0;transition:opacity var(--transition);z-index:10}
+.card:hover .card-ctrl-bar{opacity:1}
+.cc-btn{background:rgba(0,0,0,.65);border:none;border-radius:6px;padding:3px 6px;font-size:11px;cursor:none;color:rgba(255,255,255,.7);transition:all .15s;backdrop-filter:blur(4px)}
+.cc-btn:hover{background:rgba(255,255,255,.15);color:#fff}
+.cc-btn.del:hover{background:var(--pk);color:#fff}
+
+/* quote card */
+.q-mark{font-size:28px;font-family:Georgia,serif;line-height:1;margin-bottom:4px;opacity:.5}
+.q-text{font-family:'Noto Serif Thai',serif;font-size:14px;line-height:1.8;color:#dde;outline:none}
+.q-text:focus{background:rgba(255,255,255,.04);border-radius:6px;padding:4px}
+.q-tag{font-size:10px;letter-spacing:2px;opacity:.45;margin-top:8px}
+
+/* media card */
+.media-frame{border-radius:10px;overflow:hidden;height:155px;background:#000;position:relative;margin-bottom:8px}
+.media-frame img,.media-frame video{width:100%;height:100%;object-fit:cover;display:block}
+.media-frame iframe{width:100%;height:100%;border:none;display:block}
+.media-type-badge{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.7);color:var(--b);font-size:10px;padding:2px 7px;border-radius:999px;letter-spacing:1px;backdrop-filter:blur(4px)}
+.media-zoom{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.6);border:none;border-radius:6px;padding:4px 7px;font-size:12px;cursor:none;color:#fff;backdrop-filter:blur(4px);opacity:0;transition:opacity var(--transition)}
+.media-frame:hover .media-zoom{opacity:1}
+.media-err{height:155px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.03);border-radius:10px;border:1px dashed rgba(255,255,255,.1);margin-bottom:8px}
+.media-name{font-size:11px;color:rgba(255,255,255,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* yt card */
+.yt-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.yt-icon{width:44px;height:44px;border-radius:10px;background:rgba(0,212,255,.15);border:1px solid rgba(0,212,255,.3);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.yt-title{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-artist{font-size:11px;color:rgba(255,255,255,.4)}
+.yt-play-btn{width:100%;border-radius:10px;padding:8px;font-size:14px;cursor:none;border:1px solid rgba(0,212,255,.4);background:rgba(0,212,255,.1);color:var(--b);transition:all var(--transition)}
+.yt-play-btn:hover{background:var(--b);color:#000}
+
+/* sound card */
+.snd-emoji{font-size:36px;line-height:1;margin-bottom:8px;display:block}
+.snd-name{font-size:14px;color:#dde;margin-bottom:10px}
+.snd-play{border-radius:8px;padding:5px 14px;font-size:12px;cursor:none;font-family:'Sarabun',sans-serif;font-weight:600;transition:all .15s;border:1px solid}
+
+/* mini music player */
+#miniPlayer{position:fixed;bottom:0;left:0;right:0;background:rgba(8,8,20,.95);backdrop-filter:blur(20px);border-top:1px solid rgba(180,124,255,.2);padding:10px 20px;display:flex;align-items:center;gap:14px;z-index:100;transform:translateY(100%);transition:transform .3s ease}
+#miniPlayer.visible{transform:translateY(0)}
+.mp-info{flex:1;min-width:0}
+.mp-title{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-artist{font-size:11px;color:rgba(255,255,255,.4)}
+.mp-controls{display:flex;gap:8px;align-items:center}
+.mp-btn{background:none;border:none;cursor:none;font-size:18px;color:rgba(255,255,255,.6);transition:color var(--transition)}
+.mp-btn:hover{color:var(--p)}
+.mp-play{width:36px;height:36px;border-radius:50%;background:var(--p);border:none;display:flex;align-items:center;justify-content:center;cursor:none;font-size:14px;color:#000;box-shadow:0 0 14px var(--p)}
+.mp-vol{width:70px;accent-color:var(--p)}
+.mp-prog-wrap{flex:1;max-width:200px}
+.mp-prog{width:100%;height:3px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden}
+.mp-prog-fill{height:100%;background:var(--p);border-radius:999px;transition:width .5s linear}
+.mp-close{background:none;border:none;cursor:none;color:rgba(255,255,255,.3);font-size:18px}
+
+/* sidebar widgets */
+.widget{background:var(--bg3);border:1px solid var(--br);border-radius:var(--radius);padding:1rem}
+.w-title{font-size:10px;letter-spacing:2px;margin-bottom:10px;opacity:.7}
+
+/* timer */
+.timer-ring{display:block;margin:0 auto 8px}
+.t-btns{display:flex;gap:4px;justify-content:center;margin-bottom:8px}
+.t-target{background:transparent;border:1px solid rgba(0,255,179,.3);border-radius:999px;padding:2px 8px;color:var(--g);font-size:10px;cursor:none;transition:all var(--transition)}
+.t-target.active,.t-target:hover{background:rgba(0,255,179,.15)}
+.t-actions{display:flex;gap:5px;justify-content:center}
+.t-act{border-radius:8px;padding:5px 14px;font-size:12px;cursor:none;font-family:'Sarabun',sans-serif;transition:all var(--transition)}
+
+/* mood */
+.mood-emojis{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.mood-e{font-size:20px;background:transparent;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:3px 6px;cursor:none;transition:all .15s}
+.mood-e.sel,.mood-e:hover{background:rgba(255,184,48,.15);border-color:var(--a);transform:scale(1.1)}
+.mood-save{width:100%;background:rgba(255,184,48,.15);border:1px solid rgba(255,184,48,.35);border-radius:8px;padding:5px;color:var(--a);font-size:12px;cursor:none;font-family:'Sarabun',sans-serif;transition:all var(--transition)}
+.mood-save:hover{background:var(--a);color:#000}
+.mood-hist{display:flex;gap:3px;justify-content:center;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)}
+
+/* stats */
+.stat-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:18px;text-shadow:0 0 8px currentColor}
+
+/* AI panel */
+.ai-panel{background:linear-gradient(135deg,rgba(180,124,255,.08),rgba(0,212,255,.06));border:1px solid rgba(180,124,255,.25);border-radius:var(--radius);padding:1rem}
+.ai-loading{display:flex;gap:5px;justify-content:center;align-items:center;padding:1rem 0}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:var(--p);animation:aiDot 1.2s ease-in-out infinite}
+.ai-dot:nth-child(2){animation-delay:.2s}
+.ai-dot:nth-child(3){animation-delay:.4s}
+@keyframes aiDot{0%,100%{transform:scale(.6);opacity:.4}50%{transform:scale(1.2);opacity:1}}
+.ai-result{font-size:13px;color:#cce;line-height:1.8;font-family:'Noto Serif Thai',serif}
+.ai-result-item{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);cursor:none;transition:color var(--transition)}
+.ai-result-item:hover{color:var(--p)}
+.ai-result-item:last-child{border-bottom:none}
+
+/* lightbox */
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:950;display:none;align-items:center;justify-content:center;cursor:none}
+#lightbox.open{display:flex}
+#lightbox img,#lightbox video{max-width:90vw;max-height:85vh;border-radius:12px;object-fit:contain}
+#lightboxClose{position:absolute;top:20px;right:24px;background:none;border:none;color:rgba(255,255,255,.5);font-size:28px;cursor:none}
+
+/* modal */
+.modal-wrap{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:900;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-wrap.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid rgba(180,124,255,.35);border-radius:18px;width:100%;max-width:500px;box-shadow:0 0 70px rgba(180,124,255,.2);max-height:90vh;overflow-y:auto;transform:translateY(18px);transition:transform .25s}
+.modal-wrap.open .modal{transform:translateY(0)}
+.m-head{display:flex;justify-content:space-between;align-items:center;padding:1.2rem 1.5rem;border-bottom:1px solid var(--br);position:sticky;top:0;background:var(--bg2);z-index:2}
+.m-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;color:var(--p);text-shadow:0 0 12px rgba(180,124,255,.5)}
+.m-close{background:none;border:none;color:rgba(255,255,255,.3);cursor:none;font-size:22px;transition:color var(--transition)}
+.m-close:hover{color:var(--pk)}
+.m-tabs{display:flex;gap:5px;padding:.9rem 1.4rem 0;flex-wrap:wrap}
+.m-tab{padding:5px 13px;border-radius:999px;background:rgba(255,255,255,.05);border:none;color:rgba(255,255,255,.4);font-size:12px;cursor:none;font-family:'Sarabun',sans-serif;font-weight:700;transition:all var(--transition)}
+.m-tab:hover{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7)}
+.m-tab.active{background:var(--p);color:#000;box-shadow:0 0 14px rgba(180,124,255,.5)}
+.m-body{padding:1.1rem 1.4rem 1.5rem}
+
+/* form elements */
+input[type=text],input[type=url],textarea{background:rgba(255,255,255,.05);border:1px solid var(--br);border-radius:10px;padding:9px 12px;color:#e8e8ff;font-size:13px;font-family:'Sarabun',sans-serif;outline:none;transition:border-color var(--transition);width:100%}
+input:focus,textarea:focus{border-color:rgba(180,124,255,.55)}
+textarea{resize:vertical;line-height:1.7}
+.m-label{font-size:11px;color:rgba(255,255,255,.4);margin-bottom:5px;letter-spacing:.5px}
+.m-field{margin-bottom:10px}
+.drop-zone{border:2px dashed rgba(180,124,255,.25);border-radius:12px;padding:1.5rem 1rem;text-align:center;cursor:none;transition:all var(--transition);margin-bottom:10px}
+.drop-zone.over,.drop-zone:hover{border-color:var(--b);background:rgba(0,212,255,.04)}
+.dz-icon{font-size:28px;margin-bottom:6px}
+.dz-text{font-size:13px;color:rgba(255,255,255,.5)}
+.dz-hint{font-size:11px;color:rgba(255,255,255,.25);margin-top:3px}
+.div-line{display:flex;align-items:center;gap:8px;margin:10px 0}
+.div-line::before,.div-line::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.07)}
+.div-line span{font-size:11px;color:rgba(255,255,255,.25)}
+.cors-tip{background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.15);border-radius:8px;padding:7px 10px;font-size:11px;color:var(--b);line-height:1.6;margin:8px 0}
+.q-presets{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.q-preset{background:rgba(180,124,255,.12);border:1px solid rgba(180,124,255,.3);border-radius:999px;padding:3px 9px;color:var(--p);font-size:11px;cursor:none;font-family:'Sarabun',sans-serif;transition:all var(--transition)}
+.q-preset:hover{background:rgba(180,124,255,.25)}
+.q-preview{font-family:'Noto Serif Thai',serif;font-size:13px;color:rgba(255,255,255,.4);font-style:italic;line-height:1.7;min-height:18px;margin-bottom:8px}
+.yt-list{display:flex;flex-direction:column;gap:5px}
+.yt-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:10px;cursor:none;transition:all var(--transition)}
+.yt-item:hover,.yt-item.sel{background:rgba(0,212,255,.12);border-color:rgba(0,212,255,.4);box-shadow:0 0 12px rgba(0,212,255,.2)}
+.yt-check{margin-left:auto;color:var(--b);display:none}
+.yt-item.sel .yt-check{display:block}
+.snd-grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.snd-item2{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:12px 8px;cursor:none;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all var(--transition)}
+.snd-item2:hover{background:rgba(255,255,255,.08)}
+.snd-item2.sel{box-shadow:0 0 14px rgba(180,124,255,.3)}
+.m-submit{margin-top:12px;width:100%;background:linear-gradient(135deg,var(--p),var(--b));border:none;border-radius:10px;padding:12px;color:#000;font-size:14px;font-weight:700;cursor:none;font-family:'Sarabun',sans-serif;box-shadow:0 0 20px rgba(180,124,255,.4);transition:opacity var(--transition)}
+.m-submit:hover{opacity:.85}
+.prev-img{max-width:100%;max-height:130px;border-radius:8px;display:block;margin:0 auto 6px;object-fit:contain}
+.prev-vid{max-width:100%;max-height:120px;border-radius:8px;display:block;margin:0 auto 6px}
+.prev-ok{font-size:12px;color:var(--g);text-align:center}
+
+/* theme modal */
+.theme-wrap{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:950;display:none;align-items:center;justify-content:center}
+.theme-wrap.open{display:flex}
+.theme-box{background:var(--bg2);border:1px solid rgba(180,124,255,.35);border-radius:18px;padding:1.5rem;max-width:360px;width:100%;box-shadow:0 0 50px rgba(180,124,255,.2)}
+.theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.theme-item{border-radius:12px;padding:13px;cursor:none;border:1px solid transparent;transition:all var(--transition);text-align:left}
+.theme-item:hover{transform:scale(1.02)}
+.theme-name{font-size:13px;font-family:'Sarabun',sans-serif;font-weight:700}
+
+/* col modal */
+.col-modal-wrap{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:950;display:none;align-items:center;justify-content:center}
+.col-modal-wrap.open{display:flex}
+.col-modal{background:var(--bg2);border:1px solid rgba(0,212,255,.3);border-radius:18px;padding:1.5rem;max-width:380px;width:100%;box-shadow:0 0 50px rgba(0,212,255,.15)}
+
+/* journal */
+.j-header{background:var(--bg3);border:1px solid rgba(180,124,255,.2);border-radius:var(--radius);padding:1.25rem;margin-bottom:12px}
+.j-moods{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+.j-mood{font-size:18px;background:transparent;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:3px 6px;cursor:none;transition:all .15s}
+.j-mood.sel{background:rgba(180,124,255,.2);border-color:var(--p);transform:scale(1.1)}
+.j-save{background:linear-gradient(135deg,var(--p),rgba(0,212,255,.8));border:none;border-radius:10px;padding:9px 22px;color:#000;font-size:13px;font-weight:700;cursor:none;font-family:'Sarabun',sans-serif;margin-top:9px;box-shadow:0 0 16px rgba(180,124,255,.4);transition:opacity var(--transition)}
+.j-save:hover{opacity:.85}
+.j-entries{display:flex;flex-direction:column;gap:8px}
+.j-entry{background:var(--bg3);border:1px solid var(--br);border-radius:12px;padding:.9rem 1rem;animation:cardIn .25s ease both}
+.j-date{font-size:11px;color:rgba(255,255,255,.3)}
+.j-text{font-size:13px;color:#ccd;line-height:1.7;white-space:pre-wrap;margin-top:5px}
+.j-empty{text-align:center;padding:2.5rem;color:rgba(255,255,255,.2);font-size:13px}
+
+/* tips */
+.tips-header{text-align:center;margin-bottom:1.75rem}
+.tips-head-title{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:4px;color:var(--a);text-shadow:0 0 16px rgba(255,184,48,.5)}
+.tips-sub{font-size:13px;color:rgba(255,255,255,.3);margin-top:5px}
+.tip-prog-wrap{height:4px;background:rgba(255,255,255,.07);border-radius:999px;max-width:280px;margin:10px auto 0}
+.tip-prog-fill{height:100%;border-radius:999px;background:var(--a);box-shadow:0 0 10px var(--a);transition:width .4s ease}
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-bottom:1.5rem}
+.tip-card{border-radius:12px;padding:1rem;cursor:none;transition:all .25s}
+.tip-card:hover{transform:translateY(-1px)}
+.tip-check-box{width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.tip-check-box.done{background:currentColor}
+.tip-check-box.done::after{content:'✓';font-size:9px;color:#000;font-weight:900}
+.tip-done-banner{text-align:center;padding:1.5rem;border-radius:16px}
+
+/* empty */
+.empty-state{grid-column:1/-1;text-align:center;padding:3rem 2rem;border:2px dashed rgba(180,124,255,.15);border-radius:18px}
+
+/* responsive */
+@media(max-width:900px){.main-grid{grid-template-columns:1fr}.board-grid{grid-column:span 1}.sidebar{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
+@media(max-width:600px){.main-grid{grid-template-columns:1fr}.sidebar{grid-template-columns:1fr}.board-grid{grid-template-columns:1fr 1fr}.ctrl-bar{gap:6px}.filter-row{display:none}}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="canvas"></canvas>
+<div id="igniteOverlay"><div class="ignite-inner"><div class="ignite-emoji">⚡</div><div class="ignite-text">IGNITE!</div></div></div>
+<div id="lightbox"><button id="lightboxClose" onclick="closeLightbox()">×</button><div id="lightboxContent"></div></div>
+
+<!-- MINI PLAYER -->
+<div id="miniPlayer">
+  <div style="font-size:22px" id="mpEmoji">🎵</div>
+  <div class="mp-info"><div class="mp-title" id="mpTitle">—</div><div class="mp-artist" id="mpArtist">—</div></div>
+  <div class="mp-prog-wrap"><div class="mp-prog"><div class="mp-prog-fill" id="mpProgFill" style="width:0%"></div></div></div>
+  <div class="mp-controls">
+    <button class="mp-btn" id="mpPrevBtn" onclick="mpPrev()">⏮</button>
+    <button class="mp-play" id="mpPlayBtn" onclick="mpToggle()">▶</button>
+    <button class="mp-btn" id="mpNextBtn" onclick="mpNext()">⏭</button>
+    <input type="range" class="mp-vol" id="mpVol" min="0" max="1" step=".05" value="0.7" oninput="mpSetVol(this.value)"/>
+  </div>
+  <button class="mp-close" onclick="mpClose()">×</button>
+</div>
+
+<!-- THEME PICKER -->
+<div class="theme-wrap" id="themeWrap" onclick="if(event.target===this)closeTheme()">
+  <div class="theme-box">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;color:var(--p);margin-bottom:4px">🎨 เลือกธีมการ์ด</div>
+    <div class="theme-grid" id="themeGrid"></div>
+    <button onclick="closeTheme()" style="width:100%;background:rgba(255,255,255,.06);border:none;border-radius:10px;padding:8px;color:rgba(255,255,255,.4);cursor:none;font-family:'Sarabun',sans-serif">ยกเลิก</button>
+  </div>
+</div>
+
+<!-- COLLECTION MODAL -->
+<div class="col-modal-wrap" id="colModalWrap" onclick="if(event.target===this)closeColModal()">
+  <div class="col-modal">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;color:var(--b);margin-bottom:14px">🗂 สร้าง Collection ใหม่</div>
+    <div class="m-field"><div class="m-label">ชื่อ Collection</div><input type="text" id="colNameInput" placeholder="เช่น เพลงโปรด, คำพูดพิเศษ..."/></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0" id="colEmojiPicker">
+      🔥⚡🌟💪🏆🌅💡🎯🎨🎵🌿🌊
+    </div>
+    <input type="hidden" id="colEmojiSel" value="🔥"/>
+    <button onclick="createCollection()" style="margin-top:10px;width:100%;background:linear-gradient(135deg,var(--b),var(--p));border:none;border-radius:10px;padding:11px;color:#000;font-size:14px;font-weight:700;cursor:none;font-family:'Sarabun',sans-serif">สร้าง Collection</button>
+  </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal-wrap" id="modalWrap" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="m-head"><span class="m-title">เพิ่มพลังงาน ⚡</span><button class="m-close" onclick="closeModal()">×</button></div>
+    <div class="m-tabs" id="mTabs">
+      <button class="m-tab active" onclick="setMTab('media',this)">🖼 รูป/GIF/VDO</button>
+      <button class="m-tab" onclick="setMTab('quote',this)">💬 คำพูด</button>
+      <button class="m-tab" onclick="setMTab('youtube',this)">🎵 เพลง</button>
+      <button class="m-tab" onclick="setMTab('sound',this)">🔊 เสียง</button>
+    </div>
+    <div class="m-body" id="mBody"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app">
+  <div class="ticker"><div class="ticker-track" id="tickerTrack"></div></div>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-title">PASSION BOARD</div>
+      <div class="hero-sub">⚡ recharge your passion ⚡</div>
+      <div class="hero-quote" id="heroQuote"></div>
+    </div>
+    <div class="nav">
+      <button class="nav-btn active" onclick="setPage('board',this)">⚡ บอร์ด</button>
+      <button class="nav-btn" onclick="setPage('journal',this)" id="navJournal">📝 Journal</button>
+      <button class="nav-btn" onclick="setPage('tips',this)" id="navTips">💡 ดูแลตัวเอง</button>
+    </div>
+
+    <!-- BOARD -->
+    <div class="page active" id="page-board">
+      <div class="ignite-section">
+        <button class="ignite-btn" onclick="ignite()"><span>⚡ IGNITE</span></button>
+        <div class="ignite-hint">จุดทุกอย่างพร้อมกัน</div>
+      </div>
+      <div class="ctrl-bar">
+        <div class="search-wrap"><span class="search-icon">🔍</span><input type="text" placeholder="ค้นหาการ์ด..." id="searchInput" oninput="renderBoard()"/></div>
+        <div class="filter-row">
+          <button class="f-btn active" onclick="setFilter('all',this)">ทั้งหมด</button>
+          <button class="f-btn" onclick="setFilter('media',this)">🖼</button>
+          <button class="f-btn" onclick="setFilter('quote',this)">💬</button>
+          <button class="f-btn" onclick="setFilter('youtube',this)">🎵</button>
+          <button class="f-btn" onclick="setFilter('sound',this)">🔊</button>
+        </div>
+        <div class="action-btns">
+          <button class="act-btn primary" onclick="openModal()">+ เพิ่ม</button>
+          <button class="act-btn ai-btn" onclick="openAI()">🤖 AI แนะนำ</button>
+          <button class="act-btn secondary" id="shareBtn" onclick="shareBoard()">🔗 แชร์</button>
+        </div>
+      </div>
+      <div class="col-tabs" id="colTabs"></div>
+      <div class="main-grid">
+        <div class="board-grid" id="boardGrid"></div>
+        <div class="sidebar">
+          <!-- AI panel -->
+          <div class="ai-panel" id="aiPanel" style="display:none">
+            <div class="w-title" style="color:var(--p)">🤖 AI แนะนำ</div>
+            <div id="aiContent"></div>
+          </div>
+          <!-- Timer -->
+          <div class="widget">
+            <div class="w-title" style="color:var(--g)">PASSION TIMER</div>
+            <svg class="timer-ring" width="78" height="78" viewBox="0 0 78 78">
+              <circle cx="39" cy="39" r="33" fill="none" stroke="rgba(0,255,179,.15)" stroke-width="5"/>
+              <circle id="timerArc" cx="39" cy="39" r="33" fill="none" stroke="var(--g)" stroke-width="5"
+                stroke-dasharray="207.3" stroke-dashoffset="207.3" stroke-linecap="round"
+                transform="rotate(-90 39 39)" style="filter:drop-shadow(0 0 5px var(--g));transition:stroke-dashoffset .9s linear"/>
+              <text id="timerTxt" x="39" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="var(--g)" font-family="monospace">01:00</text>
+            </svg>
+            <div class="t-btns">
+              <button class="t-target active" onclick="setTimerTarget(60,this)">1m</button>
+              <button class="t-target" onclick="setTimerTarget(120,this)">2m</button>
+              <button class="t-target" onclick="setTimerTarget(300,this)">5m</button>
+              <button class="t-target" onclick="setTimerTarget(600,this)">10m</button>
+            </div>
+            <div class="t-actions">
+              <button id="timerToggleBtn" class="t-act" style="background:rgba(0,255,179,.15);border:1px solid rgba(0,255,179,.4);color:var(--g)" onclick="toggleTimer()">▶</button>
+              <button class="t-act" style="background:transparent;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.4)" onclick="resetTimer()">↺</button>
+            </div>
+          </div>
+          <!-- Mood -->
+          <div class="widget"><div class="w-title" style="color:var(--a)">MOOD TODAY</div><div id="moodContent"></div></div>
+          <!-- Stats -->
+          <div class="widget"><div class="w-title" style="color:var(--p)">STATS</div><div id="statsContent"></div></div>
+          <div class="widget"><div class="w-title" style="color:var(--b)">TIPS</div><p style="font-size:11px;color:rgba(255,255,255,.28);line-height:1.75">📌 Pin · 🎨 ธีม · ✏️ double-click แก้ text · ลากจัดเรียง · 💾 บันทึกอัตโนมัติ</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JOURNAL -->
+    <div class="page" id="page-journal">
+      <div class="j-header">
+        <div style="font-size:13px;font-weight:700;color:var(--p);margin-bottom:10px">✍️ เขียนระบายใจวันนี้</div>
+        <div class="j-moods" id="jMoodRow"></div>
+        <textarea id="jText" rows="4" placeholder="วันนี้รู้สึกยังไง? ระบายออกมาได้เลย ที่นี่ไม่มีใครตัดสิน..."></textarea>
+        <button class="j-save" onclick="saveJournal()">บันทึก</button>
+      </div>
+      <div class="j-entries" id="jEntries"></div>
+    </div>
+
+    <!-- TIPS -->
+    <div class="page" id="page-tips">
+      <div class="tips-header">
+        <div class="tips-head-title">ดูแลตัวเองก่อน</div>
+        <p class="tips-sub" id="tipsSub"></p>
+        <div class="tip-prog-wrap"><div class="tip-prog-fill" id="tipProgFill"></div></div>
+      </div>
+      <div class="tips-grid" id="tipsGrid"></div>
+      <div id="tipsDoneBanner"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══ DATA ══ */
+const QUOTES=[
+  "ความฝันไม่มีวันตาย ถ้าคุณยังไม่ยอมแพ้",
+  "คุณแข็งแกร่งกว่าที่คุณคิดมาก",
+  "ทุกก้าวเล็กๆ คือความก้าวหน้าที่แท้จริง",
+  "ความเจ็บปวดชั่วคราว แต่การยอมแพ้นั้นตลอดไป",
+  "ไฟในใจคุณยังไม่ดับ มันแค่รอเชื้อเพลิง",
+  "คนที่ยิ่งใหญ่ล้วนเคยหมดแรงมาก่อนทั้งนั้น",
+  "เริ่มใหม่ได้เสมอ ไม่มีสายเกินไป",
+  "วันนี้ยาก พรุ่งนี้ดีกว่า ถ้าคุณไม่หยุด",
+];
+const YT_SONGS=[
+  {ytId:"btPJPFnesV4",title:"Eye of the Tiger",artist:"Survivor",emoji:"🔥"},
+  {ytId:"5aAbLSWcFbA",title:"Stronger",artist:"Kanye West",emoji:"⚡"},
+  {ytId:"NG2jLaleKSs",title:"Rise Up",artist:"Andra Day",emoji:"🌅"},
+  {ytId:"GGnmP6oby_8",title:"Hall of Fame",artist:"The Script",emoji:"🏆"},
+  {ytId:"u9Dg-g7t2l4",title:"Fighter",artist:"Christina Aguilera",emoji:"💪"},
+  {ytId:"pR8kSLPXuZ0",title:"Unstoppable",artist:"Sia",emoji:"🌟"},
+];
+const SOUNDS=[
+  {id:"cheer",label:"เสียงเชียร์",emoji:"🎉",color:"#b47cff"},
+  {id:"bell", label:"เสียงระฆัง",emoji:"🔔",color:"#00d4ff"},
+  {id:"drum", label:"กลองปลุกใจ",emoji:"🥁",color:"#ff2d78"},
+  {id:"power",label:"พลังงาน",   emoji:"⚡",color:"#00ffb3"},
+];
+const MOODS=[
+  {emoji:"🔥",label:"ดีมาก!",score:5},{emoji:"😊",label:"โอเค",score:4},
+  {emoji:"😐",label:"เฉยๆ",score:3},{emoji:"😔",label:"เหนื่อย",score:2},
+  {emoji:"💀",label:"หมดไฟ",score:1},
+];
+const THEMES=[
+  {id:"default",label:"Default",  bg:"#111128",accent:"#b47cff"},
+  {id:"fire",   label:"🔥 Fire",  bg:"#1a0800",accent:"#ff6b35"},
+  {id:"ocean",  label:"🌊 Ocean", bg:"#001a2a",accent:"#00d4ff"},
+  {id:"forest", label:"🌿 Forest",bg:"#001a10",accent:"#00ffb3"},
+  {id:"galaxy", label:"🌌 Galaxy",bg:"#0a001a",accent:"#c084fc"},
+  {id:"sunset", label:"🌅 Sunset",bg:"#1a0a00",accent:"#ffb830"},
+];
+const TIPS=[
+  {icon:"🔔",color:"#00d4ff",title:"กำหนดขอบเขตให้ชัดเจน",body:"แยกเวลางานและเวลาพักผ่อนให้เด็ดขาด ปิดแจ้งเตือนนอกเวลางาน ให้สมองได้ตัดขาดอย่างแท้จริง"},
+  {icon:"😴",color:"#b47cff",title:"พักผ่อนและดูแลร่างกาย",body:"นอนหลับอย่างน้อย 7–8 ชั่วโมง ออกกำลังกายเบาๆ เพื่อหลั่งสาร Endorphin ลดความเครียด"},
+  {icon:"✋",color:"#ff2d78",title:"ฝึกปฏิเสธและจัดลำดับ",body:"ประเมินงานที่รับผิดชอบ เรียนรู้ปฏิเสธงานเกินกำลัง ซอยงานใหญ่เป็นงานย่อยๆ"},
+  {icon:"🌿",color:"#00ffb3",title:"หากิจกรรมผ่อนคลาย",body:"หางานอดิเรกที่ไม่เกี่ยวกับงาน สร้างความสุขและความผ่อนคลายให้จิตใจ"},
+  {icon:"💬",color:"#ffb830",title:"หาคนรับฟังและขอความช่วยเหลือ",body:"อย่าแบกทุกอย่างไว้คนเดียว พูดคุยกับคนที่ไว้ใจ การระบายช่วยได้มาก"},
+];
+
+/* ══ STATE ══ */
+const LS='pb_v5';
+let S=JSON.parse(localStorage.getItem(LS)||'null')||{
+  items:[
+    {id:'d1',type:'quote',text:'ไฟในใจคุณยังไม่ดับ มันแค่รอเชื้อเพลิง',pinned:false,colId:'all'},
+    {id:'d2',type:'youtube',ytId:'btPJPFnesV4',title:'Eye of the Tiger',artist:'Survivor',emoji:'🔥',pinned:false,colId:'all'},
+    {id:'d3',type:'sound',soundId:'cheer',pinned:false,colId:'all'},
+    {id:'d4',type:'quote',text:'คุณแข็งแกร่งกว่าที่คุณคิดมาก',pinned:false,colId:'all'},
+    {id:'d5',type:'youtube',ytId:'NG2jLaleKSs',title:'Rise Up',artist:'Andra Day',emoji:'🌅',pinned:false,colId:'all'},
+    {id:'d6',type:'sound',soundId:'bell',pinned:false,colId:'all'},
+  ],
+  collections:[{id:'all',name:'ทั้งหมด',emoji:'⚡'}],
+  journal:[],moodHistory:[],tipsDone:{},
+};
+let _uid=300;
+const uid=()=>String(++_uid);
+const save=()=>localStorage.setItem(LS,JSON.stringify(S));
+
+let curFilter='all',curCol='all',curPage='board',mTab='media';
+let ytSel=null,sndSel=null,themeTarget=null,jMoodSel=null,filePreview=null;
+let dragId=null,activeYtId=null,quoteIdx=0,moodSelScore=null;
+
+/* ══ CURSOR ══ */
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+document.addEventListener('mousemove',e=>{
+  cur.style.left=e.clientX+'px';cur.style.top=e.clientY+'px';
+  setTimeout(()=>{ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';},80);
+});
+document.addEventListener('mousedown',()=>{cur.style.transform='translate(-50%,-50%) scale(.6)';ring.style.transform='translate(-50%,-50%) scale(1.4)';});
+document.addEventListener('mouseup',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';ring.style.transform='translate(-50%,-50%) scale(1)';});
+
+/* ══ PARTICLES ══ */
+(()=>{
+  const c=document.getElementById('canvas'),ctx=c.getContext('2d');let raf;
+  const resize=()=>{c.width=innerWidth;c.height=innerHeight;};resize();window.addEventListener('resize',resize);
+  const pts=Array.from({length:55},()=>({x:Math.random()*2000,y:Math.random()*1000,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.2+.4,h:Math.random()<.5?270:200}));
+  const draw=()=>{ctx.clearRect(0,0,c.width,c.height);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>c.width)p.vx*=-1;if(p.y<0||p.y>c.height)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`hsla(${p.h},100%,70%,.45)`;ctx.fill();});pts.forEach((a,i)=>pts.slice(i+1).forEach(b=>{const dx=a.x-b.x,dy=a.y-b.y,d=Math.sqrt(dx*dx+dy*dy);if(d<105){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=`hsla(270,100%,70%,${.08*(1-d/105)})`;ctx.lineWidth=.5;ctx.stroke();}}));raf=requestAnimationFrame(draw);};draw();
+})();
+
+/* ══ TICKER + QUOTE ══ */
+const tt=document.getElementById('tickerTrack');
+[...QUOTES,...QUOTES].forEach(q=>{const s=document.createElement('span');s.textContent='✦ '+q;tt.appendChild(s);});
+const hq=document.getElementById('heroQuote');
+hq.textContent='"'+QUOTES[0]+'"';
+setInterval(()=>{quoteIdx=(quoteIdx+1)%QUOTES.length;hq.style.opacity=0;setTimeout(()=>{hq.textContent='"'+QUOTES[quoteIdx]+'"';hq.style.opacity=.7;},350);},5500);
+
+/* ══ AUDIO ══ */
+const getAx=()=>{if(!window._ax)window._ax=new(window.AudioContext||window.webkitAudioContext)();return window._ax;};
+const tone=(f,t='sine',d=.4,v=.24)=>{try{const c=getAx(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+d);o.start();o.stop(c.currentTime+d);}catch(_){}};
+const pBell=()=>[830,1108,1660].forEach((f,i)=>setTimeout(()=>tone(f,'sine',1.1,.16),i*110));
+const pCheer=()=>[440,554,659,880].forEach((f,i)=>setTimeout(()=>tone(f,'triangle',.3,.2),i*80));
+const pDrum=()=>{try{const c=getAx(),b=c.createBuffer(1,c.sampleRate*.28,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4);const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.connect(g);g.connect(c.destination);g.gain.value=.5;s.start();}catch(_){}};
+const pPow=()=>{tone(80,'sawtooth',.6,.35);setTimeout(()=>tone(160,'sawtooth',.4,.25),180);};
+const pIgnite=()=>{[200,300,450,600,900,1200].forEach((f,i)=>setTimeout(()=>tone(f,'sawtooth',.5,.14),i*55));setTimeout(pBell,380);};
+const pAdd=()=>tone(660,'triangle',.25,.16);
+const pPin=()=>{tone(880,'sine',.16,.16);setTimeout(()=>tone(1100,'sine',.16,.13),100);};
+const sfx={cheer:pCheer,bell:pBell,drum:pDrum,power:pPow};
+
+/* ══ MINI PLAYER ══ */
+let playlist=[],mpIdx=0,mpPlaying=false,mpAudio=null,mpProgTimer=null;
+function mpLoad(songs){
+  playlist=songs.filter(s=>s.type==='youtube');
+  if(!playlist.length)return;
+  mpIdx=0;mpShow();
+}
+function mpShow(){
+  const s=playlist[mpIdx];if(!s)return;
+  document.getElementById('mpTitle').textContent=s.title||'—';
+  document.getElementById('mpArtist').textContent=s.artist||'—';
+  document.getElementById('mpEmoji').textContent=s.emoji||'🎵';
+  document.getElementById('miniPlayer').classList.add('visible');
+}
+function mpToggle(){mpPlaying=!mpPlaying;document.getElementById('mpPlayBtn').textContent=mpPlaying?'⏸':'▶';}
+function mpPrev(){mpIdx=Math.max(0,mpIdx-1);mpShow();}
+function mpNext(){mpIdx=Math.min(playlist.length-1,mpIdx+1);mpShow();}
+function mpSetVol(v){/* visual only */}
+function mpClose(){document.getElementById('miniPlayer').classList.remove('visible');mpPlaying=false;}
+function initPlaylist(){mpLoad(S.items);}
+
+/* ══ PAGE NAV ══ */
+function setPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  curPage=id;
+  if(id==='journal')renderJournal();
+  if(id==='tips')renderTips();
+  updateNavBadges();
+}
+function updateNavBadges(){
+  document.getElementById('navJournal').textContent='📝 Journal'+(S.journal.length?` (${S.journal.length})`:'');
+  const done=Object.values(S.tipsDone).filter(Boolean).length;
+  document.getElementById('navTips').textContent=`💡 ดูแลตัวเอง`+(done?` ${done}/${TIPS.length}`:'');
+}
+
+/* ══ COLLECTIONS ══ */
+function renderColTabs(){
+  const wrap=document.getElementById('colTabs');
+  wrap.innerHTML=S.collections.map(c=>`
+    <button class="col-tab${curCol===c.id?' active':''}" onclick="setCol('${c.id}')">
+      ${c.emoji} ${c.name}
+      ${c.id!=='all'?`<span class="col-del" onclick="event.stopPropagation();delCol('${c.id}')">×</span>`:''}
+    </button>`).join('')+`<button class="col-add" onclick="openColModal()">+ Collection</button>`;
+}
+function setCol(id){curCol=id;renderColTabs();renderBoard();}
+function openColModal(){document.getElementById('colModalWrap').classList.add('open');document.getElementById('colNameInput').value='';
+  const ep=document.getElementById('colEmojiPicker');
+  ep.innerHTML=[...'🔥⚡🌟💪🏆🌅💡🎯🎨🎵🌿🌊'].map(e=>`<button onclick="document.getElementById('colEmojiSel').value='${e}';document.querySelectorAll('#colEmojiPicker button').forEach(b=>b.style.opacity='.4');this.style.opacity='1'" style="font-size:20px;background:none;border:none;cursor:none;opacity:.4;transition:opacity .15s">${e}</button>`).join('');
+}
+function closeColModal(){document.getElementById('colModalWrap').classList.remove('open');}
+function createCollection(){
+  const name=document.getElementById('colNameInput').value.trim();
+  const emoji=document.getElementById('colEmojiSel').value||'🔥';
+  if(!name)return;
+  const id=uid();
+  S.collections.push({id,name,emoji});
+  save();closeColModal();renderColTabs();
+}
+function delCol(id){
+  S.collections=S.collections.filter(c=>c.id!==id);
+  S.items.forEach(i=>{if(i.colId===id)i.colId='all';});
+  if(curCol===id)curCol='all';
+  save();renderColTabs();renderBoard();
+}
+
+/* ══ FILTER ══ */
+function setFilter(f,btn){
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');curFilter=f;renderBoard();
+}
+
+/* ══ BOARD ══ */
+function renderBoard(){
+  const grid=document.getElementById('boardGrid');
+  const q=(document.getElementById('searchInput').value||'').toLowerCase();
+  let items=[...S.items].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  items=items.filter(item=>{
+    if(curFilter!=='all'&&item.type!==curFilter)return false;
+    if(curCol!=='all'&&(item.colId||'all')!==curCol)return false;
+    if(q){
+      if(item.type==='quote'&&!item.text.toLowerCase().includes(q))return false;
+      if(item.type==='youtube'&&!(item.title+item.artist).toLowerCase().includes(q))return false;
+      if(item.type==='sound'){const s=SOUNDS.find(x=>x.id===item.soundId);if(!s||!s.label.includes(q))return false;}
+      if(item.type==='media'&&!(item.name||'').toLowerCase().includes(q))return false;
+    }
+    return true;
+  });
+  if(!items.length){
+    grid.innerHTML=`<div class="empty-state"><div style="font-size:40px;margin-bottom:10px">⚡</div><p style="color:rgba(255,255,255,.25);font-size:13px">${q?'ไม่พบการ์ดที่ค้นหา':'ยังว่างอยู่ — กดเพิ่มพลังงานเลย!'}</p></div>`;
+    renderStats();return;
+  }
+  grid.innerHTML='';
+  items.forEach(item=>{
+    const el=document.createElement('div');
+    el.className='card'+(item.pinned?' pinned':'');
+    el.draggable=true;el.dataset.id=item.id;
+    el.innerHTML=buildCardHTML(item);
+    el.addEventListener('dragstart',e=>{dragId=item.id;el.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    el.addEventListener('dragend',()=>{dragId=null;el.classList.remove('dragging');});
+    el.addEventListener('dragover',e=>{e.preventDefault();if(dragId&&dragId!==item.id){reorderItem(dragId,item.id);}});
+    grid.appendChild(el);
+  });
+  renderStats();initPlaylist();
+}
+
+function reorderItem(fromId,toId){
+  const arr=S.items;const fi=arr.findIndex(x=>x.id===fromId),ti=arr.findIndex(x=>x.id===toId);
+  const[m]=arr.splice(fi,1);arr.splice(ti,0,m);save();renderBoard();
+}
+
+function buildCardHTML(item){
+  const theme=THEMES.find(t=>t.id===(item.themeId||'default'))||THEMES[0];
+  const colsOpts=S.collections.filter(c=>c.id!=='all').map(c=>`<option value="${c.id}"${item.colId===c.id?' selected':''}>${c.emoji} ${c.name}</option>`).join('');
+  const colSel=colsOpts?`<select onchange="moveToCol('${item.id}',this.value)" style="background:var(--bg4);border:1px solid var(--br);border-radius:6px;color:rgba(255,255,255,.5);font-size:10px;padding:2px 4px;cursor:none;font-family:'Sarabun',sans-serif"><option value="all">— Collection —</option>${colsOpts}</select>`:'';
+  const ctrl=`<div class="card-ctrl-bar">
+    <button class="cc-btn" onclick="togglePin('${item.id}')" title="Pin">${item.pinned?'📌':'📍'}</button>
+    ${item.type!=='sound'?`<button class="cc-btn" onclick="openTheme('${item.id}')" title="ธีม">🎨</button>`:''}
+    ${colsOpts?colSel:''}
+    <button class="cc-btn del" onclick="removeItem('${item.id}')">×</button>
+  </div><div class="card-glow"></div>`;
+
+  if(item.type==='quote'){
+    return `${ctrl}
+      <div style="background:${theme.bg};border-radius:10px;padding:.75rem;margin:-.2rem -.2rem .5rem">
+        <div class="q-mark" style="color:${theme.accent}">"</div>
+        <div class="q-text" id="qt_${item.id}" contenteditable="true"
+          onblur="saveQuoteEdit('${item.id}',this.textContent)"
+          style="outline:none;font-family:'Noto Serif Thai',serif;font-size:14px;line-height:1.8;color:#dde"
+          title="double-click เพื่อแก้ไข">${escHtml(item.text)}</div>
+      </div>
+      <div style="font-size:10px;letter-spacing:2px;opacity:.4;color:${theme.accent}">QUOTE</div>`;
+  }
+  if(item.type==='youtube'){
+    const isActive=activeYtId===item.id;
+    return `${ctrl}
+      ${isActive
+        ?`<iframe src="https://www.youtube.com/embed/${item.ytId}?autoplay=1&rel=0" style="width:100%;height:135px;border:none;border-radius:10px;margin-bottom:8px" allow="autoplay;encrypted-media" allowfullscreen></iframe>`
+        :`<div class="yt-row">
+            <div class="yt-icon">${item.emoji}</div>
+            <div><div class="yt-title">${escHtml(item.title)}</div><div class="yt-artist">${escHtml(item.artist)}</div></div>
+          </div>
+          <button class="yt-play-btn" onclick="setActiveYt('${item.id}')">▶ เล่นเพลง</button>`
+      }
+      <div style="font-size:10px;letter-spacing:2px;opacity:.4;color:#00d4ff;margin-top:8px">YOUTUBE</div>`;
+  }
+  if(item.type==='sound'){
+    const s=SOUNDS.find(x=>x.id===item.soundId)||SOUNDS[0];
+    return `${ctrl}
+      <span class="snd-emoji">${s.emoji}</span>
+      <div class="snd-name">${s.label}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <button class="snd-play" style="background:${s.color}20;border-color:${s.color}60;color:${s.color}" onclick="playSound('${s.id}',this)">▶ เล่น</button>
+        <button class="cc-btn" onclick="togglePin('${item.id}')">${item.pinned?'📌':'📍'}</button>
+      </div>`;
+  }
+  if(item.type==='media'){
+    return `${ctrl}${buildMediaHTML(item)}<div class="media-name">${escHtml(item.name||'สื่อ')}</div>`;
+  }
+  return '';
+}
+
+function buildMediaHTML(item){
+  const url=item.url||'';
+  if(isYT(url)){
+    const vid=getYtId(url);
+    if(!vid)return `<div class="media-err"><span style="font-size:26px">🖼</span><span style="font-size:11px;color:rgba(255,255,255,.3)">URL ไม่ถูกต้อง</span></div>`;
+    return `<div class="media-frame"><iframe src="https://www.youtube.com/embed/${vid}?rel=0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;picture-in-picture" allowfullscreen></iframe><span class="media-type-badge">YT</span></div>`;
+  }
+  if(item.mediaType==='video'||isVid(item.name||url)){
+    return `<div class="media-frame"><video src="${url}" controls style="width:100%;height:100%;object-fit:cover"></video><span class="media-type-badge">VDO</span></div>`;
+  }
+  const isGIF=/(\.gif)/i.test(item.name||url);
+  return `<div class="media-frame" id="mf_${item.id}">
+    <img src="${url}" alt="${escHtml(item.name||'')}" loading="lazy"
+      style="width:100%;height:100%;object-fit:cover;display:block"
+      onerror="handleImgError('${item.id}','${url}')"/>
+    ${isGIF?'<span class="media-type-badge">GIF</span>':''}
+    <button class="media-zoom" onclick="openLightbox('${url}','image')">🔍</button>
+  </div>`;
+}
+
+function handleImgError(id,url){
+  const f=document.getElementById('mf_'+id);if(!f)return;
+  f.innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:6px;padding:8px">
+    <span style="font-size:28px">🖼</span>
+    <span style="font-size:11px;color:rgba(255,255,255,.35);text-align:center;line-height:1.5">โหลดรูปไม่ได้<br/>ลอง Imgur หรือ Giphy</span>
+    <a href="${url}" target="_blank" style="color:#00d4ff;font-size:11px">เปิด Tab ใหม่ ↗</a>
+  </div>`;
+}
+
+const isYT=u=>u&&(u.includes('youtube.com')||u.includes('youtu.be'));
+const getYtId=u=>{const m=(u||'').match(/(?:v=|youtu\.be\/|embed\/)([^&?/\s]{8,})/);return m?m[1]:null;};
+const isVid=n=>/\.(mp4|webm|ogg|mov)$/i.test(n||'');
+const escHtml=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function saveQuoteEdit(id,text){
+  const item=S.items.find(x=>x.id===id);if(item){item.text=text.trim();save();}
+}
+function playSound(id,btn){sfx[id]&&sfx[id]();if(btn){btn.textContent='🔊 กำลังเล่น';setTimeout(()=>{btn.textContent='▶ เล่น';},900);}}
+function setActiveYt(id){activeYtId=activeYtId===id?null:id;renderBoard();}
+function togglePin(id){const it=S.items.find(x=>x.id===id);if(it){it.pinned=!it.pinned;save();renderBoard();pPin();}}
+function removeItem(id){S.items=S.items.filter(x=>x.id!==id);save();renderBoard();}
+function moveToCol(id,colId){const it=S.items.find(x=>x.id===id);if(it){it.colId=colId;save();}}
+function addItem(item){S.items.push({...item,id:uid(),pinned:false,colId:curCol});save();renderBoard();renderColTabs();pAdd();}
+
+/* ══ THEME ══ */
+function openTheme(id){
+  themeTarget=id;
+  document.getElementById('themeGrid').innerHTML=THEMES.map(t=>`<button class="theme-item" style="background:${t.bg};box-shadow:inset 0 0 20px ${t.accent}12" onclick="applyTheme('${t.id}')"><span class="theme-name" style="color:${t.accent};text-shadow:0 0 8px ${t.accent}">${t.label}</span></button>`).join('');
+  document.getElementById('themeWrap').classList.add('open');
+}
+function applyTheme(tid){const it=S.items.find(x=>x.id===themeTarget);if(it){it.themeId=tid;save();renderBoard();}closeTheme();}
+function closeTheme(){document.getElementById('themeWrap').classList.remove('open');}
+
+/* ══ LIGHTBOX ══ */
+function openLightbox(url,type){
+  document.getElementById('lightboxContent').innerHTML=type==='video'
+    ?`<video src="${url}" controls style="max-width:90vw;max-height:85vh;border-radius:12px"></video>`
+    :`<img src="${url}" style="max-width:90vw;max-height:85vh;border-radius:12px;object-fit:contain"/>`;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('open');}
+
+/* ══ IGNITE ══ */
+function ignite(){
+  const ov=document.getElementById('igniteOverlay');ov.classList.add('show');
+  pIgnite();
+  S.items.filter(i=>i.type==='sound').forEach((item,idx)=>setTimeout(()=>{sfx[item.soundId]&&sfx[item.soundId]();},idx*430));
+  document.querySelectorAll('.card').forEach(c=>{c.style.animation='none';setTimeout(()=>{c.style.animation='igniteFlash .7s ease';setTimeout(()=>c.style.animation='',750);},50);});
+  setTimeout(()=>ov.classList.remove('show'),2100);
+}
+
+/* ══ AI ══ */
+let aiOpen=false;
+function openAI(){
+  aiOpen=!aiOpen;
+  const panel=document.getElementById('aiPanel');
+  panel.style.display=aiOpen?'block':'none';
+  if(aiOpen)fetchAISuggestions();
+}
+async function fetchAISuggestions(){
+  const panel=document.getElementById('aiPanel');
+  const content=document.getElementById('aiContent');
+  const todayMood=S.moodHistory.find(h=>h.date===new Date().toDateString());
+  const moodLabel=todayMood?MOODS.find(m=>m.score===todayMood.score)?.label:'ไม่ระบุ';
+  content.innerHTML=`<div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:400,
+        messages:[{role:'user',content:`คนที่อารมณ์วันนี้คือ "${moodLabel}" กำลังหมดไฟ ขอ:
+1. คำพูดปลุกใจภาษาไทย 3 ประโยค (สั้น โดนใจ)
+2. เพลงปลุกใจ 2 เพลง (ชื่อเพลง - ศิลปิน)
+ตอบสั้น เป็นรายการ ไม่ต้องอธิบายมาก`}]
+      })
+    });
+    const data=await res.json();
+    const text=data.content?.[0]?.text||'ไม่สามารถโหลดได้';
+    content.innerHTML=`<div class="ai-result">${text.replace(/\n/g,'<br/>')}</div>
+      <button onclick="addAIQuote()" style="margin-top:8px;width:100%;background:rgba(180,124,255,.15);border:1px solid rgba(180,124,255,.3);border-radius:8px;padding:6px;color:var(--p);font-size:12px;cursor:none;font-family:'Sarabun',sans-serif">+ เพิ่มเป็นคำพูดในบอร์ด</button>`;
+    window._aiText=text;
+  }catch(e){
+    content.innerHTML=`<p style="font-size:12px;color:rgba(255,255,255,.4);line-height:1.7">💡 ตัวอย่างคำพูดปลุกใจ:<br/><br/>"${QUOTES[Math.floor(Math.random()*QUOTES.length)]}"<br/><br/>"${QUOTES[Math.floor(Math.random()*QUOTES.length)]}"<br/><br/>🎵 เพลงแนะนำ: Eye of the Tiger — Survivor, Stronger — Kanye West</p>
+    <button onclick="addAIQuote()" style="margin-top:8px;width:100%;background:rgba(180,124,255,.15);border:1px solid rgba(180,124,255,.3);border-radius:8px;padding:6px;color:var(--p);font-size:12px;cursor:none;font-family:'Sarabun',sans-serif">+ เพิ่มเป็นคำพูดในบอร์ด</button>`;
+    window._aiText=QUOTES[Math.floor(Math.random()*QUOTES.length)];
+  }
+}
+function addAIQuote(){
+  if(!window._aiText)return;
+  const lines=(window._aiText||'').split('\n').filter(l=>l.trim()&&l.trim().length>10);
+  const quote=lines[0]?.replace(/^[\d\.\-\*\s"]+|["]+$/g,'').trim()||QUOTES[0];
+  addItem({type:'quote',text:quote});
+}
+
+/* ══ SHARE ══ */
+function shareBoard(){
+  const quotes=S.items.filter(i=>i.type==='quote').map(i=>`"${i.text}"`).join('\n');
+  const songs=S.items.filter(i=>i.type==='youtube').map(i=>`${i.title} — ${i.artist}`).join(', ');
+  const txt=`🔥 PASSION BOARD ของฉัน\n\nคำพูดที่ชอบ:\n${quotes||'(ยังไม่มี)'}\n\nเพลงปลุกใจ:\n${songs||'(ยังไม่มี)'}\n\nCollection: ${S.collections.filter(c=>c.id!=='all').map(c=>c.emoji+c.name).join(', ')||'(ยังไม่มี)'}\n\n#PassionBoard #หมดไฟแต่ไม่ยอมแพ้`;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const b=document.getElementById('shareBtn');b.textContent='✓ คัดลอก!';b.style.color='#00ffb3';
+    setTimeout(()=>{b.textContent='🔗 แชร์';b.style.color='';},2500);
+  });
+}
+
+/* ══ STATS ══ */
+function renderStats(){
+  const el=document.getElementById('statsContent');
+  [
+    {label:'รูป/GIF/VDO',count:S.items.filter(i=>i.type==='media').length,color:'#00d4ff'},
+    {label:'คำพูด',count:S.items.filter(i=>i.type==='quote').length,color:'#b47cff'},
+    {label:'เพลง',count:S.items.filter(i=>i.type==='youtube').length,color:'#ff2d78'},
+    {label:'เสียง',count:S.items.filter(i=>i.type==='sound').length,color:'#00ffb3'},
+  ].forEach(s=>{
+    const row=document.createElement('div');row.className='stat-row';
+    row.innerHTML=`<span style="font-size:12px;color:rgba(255,255,255,.4)">${s.label}</span><span class="stat-val" style="color:${s.color}">${s.count}</span>`;
+    el.appendChild(row);
+  });
+}
+
+/* ══ TIMER ══ */
+let tTarget=60,tSecs=0,tRun=false,tInv=null;
+function setTimerTarget(t,btn){tTarget=t;tSecs=0;tRun=false;clearInterval(tInv);document.querySelectorAll('.t-target').forEach(b=>b.classList.remove('active'));btn.classList.add('active');updateTimerUI();}
+function toggleTimer(){tRun=!tRun;if(tRun){tInv=setInterval(()=>{tSecs++;if(tSecs>=tTarget){tSecs=tTarget;tRun=false;clearInterval(tInv);pBell();}updateTimerUI();},1000);}else clearInterval(tInv);document.getElementById('timerToggleBtn').textContent=tRun?'⏸':'▶';}
+function resetTimer(){tSecs=0;tRun=false;clearInterval(tInv);document.getElementById('timerToggleBtn').textContent='▶';updateTimerUI();}
+function updateTimerUI(){const l=tTarget-tSecs,mm=String(Math.floor(l/60)).padStart(2,'0'),ss=String(l%60).padStart(2,'0');document.getElementById('timerTxt').textContent=`${mm}:${ss}`;document.getElementById('timerArc').style.strokeDashoffset=207.3*(1-tSecs/tTarget);}
+
+/* ══ MOOD ══ */
+function renderMood(){
+  const el=document.getElementById('moodContent');
+  const today=new Date().toDateString();
+  const tm=S.moodHistory.find(h=>h.date===today);
+  if(tm){
+    const m=MOODS.find(x=>x.score===tm.score);
+    el.innerHTML=`<div style="text-align:center"><div style="font-size:26px">${m.emoji}</div><p style="font-size:12px;color:#ffb830;margin:4px 0">${m.label}</p><p style="font-size:10px;color:rgba(255,255,255,.3)">บันทึกแล้ววันนี้</p></div>`;
+  }else{
+    el.innerHTML=`<div class="mood-emojis">${MOODS.map(m=>`<button class="mood-e${moodSelScore===m.score?' sel':''}" onclick="selMood(${m.score})" title="${m.label}">${m.emoji}</button>`).join('')}</div>${moodSelScore?`<button class="mood-save" onclick="saveMood()">บันทึกอารมณ์</button>`:''}`;
+  }
+  if(S.moodHistory.length>1)el.innerHTML+=`<div class="mood-hist">${S.moodHistory.slice(-7).map(h=>{const m=MOODS.find(x=>x.score===h.score);return `<span style="font-size:14px" title="${h.date}">${m?.emoji||'·'}</span>`;}).join('')}</div>`;
+}
+function selMood(s){moodSelScore=s;renderMood();}
+function saveMood(){if(!moodSelScore)return;S.moodHistory.push({date:new Date().toDateString(),score:moodSelScore});moodSelScore=null;save();renderMood();pCheer();}
+
+/* ══ JOURNAL ══ */
+function renderJournal(){
+  document.getElementById('jMoodRow').innerHTML=MOODS.map(m=>`<button class="j-mood${jMoodSel===m.score?' sel':''}" onclick="selJMood(${m.score})">${m.emoji}</button>`).join('');
+  const el=document.getElementById('jEntries');
+  if(!S.journal.length){el.innerHTML=`<div class="j-empty">ยังไม่มีบันทึก — เริ่มเขียนได้เลย</div>`;return;}
+  el.innerHTML=[...S.journal].sort((a,b)=>b.ts-a.ts).map(e=>{
+    const m=MOODS.find(x=>x.score===e.mood);
+    return `<div class="j-entry"><div style="display:flex;justify-content:space-between"><span class="j-date">${e.date} ${m?.emoji||''}</span><button onclick="delJournal('${e.id}')" style="background:none;border:none;color:rgba(255,255,255,.2);cursor:none;font-size:16px">×</button></div><div class="j-text">${escHtml(e.text)}</div></div>`;
+  }).join('');
+}
+function selJMood(s){jMoodSel=jMoodSel===s?null:s;renderJournal();}
+function saveJournal(){const text=(document.getElementById('jText').value||'').trim();if(!text)return;S.journal.push({id:uid(),text,mood:jMoodSel,date:new Date().toLocaleDateString('th-TH'),ts:Date.now()});document.getElementById('jText').value='';jMoodSel=null;save();renderJournal();updateNavBadges();pAdd();}
+function delJournal(id){S.journal=S.journal.filter(e=>e.id!==id);save();renderJournal();updateNavBadges();}
+
+/* ══ TIPS ══ */
+function renderTips(){
+  const done=Object.values(S.tipsDone).filter(Boolean).length;
+  document.getElementById('tipsSub').textContent=`${done}/${TIPS.length} เสร็จแล้ว`;
+  document.getElementById('tipProgFill').style.width=`${(done/TIPS.length)*100}%`;
+  document.getElementById('tipsGrid').innerHTML=TIPS.map((tip,i)=>{
+    const isDone=!!S.tipsDone[i];
+    return `<div class="tip-card" style="background:${isDone?tip.color+'18':'var(--bg3)'};border:1px solid ${isDone?tip.color:tip.color+'28'};box-shadow:${isDone?`0 0 14px ${tip.color}25`:''}" onclick="toggleTip(${i})">
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <span style="font-size:22px;flex-shrink:0;line-height:1.3">${tip.icon}</span>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <p style="font-size:13px;font-weight:700;color:${isDone?tip.color:'#dde'};text-shadow:${isDone?`0 0 8px ${tip.color}`:''}">${tip.title}</p>
+            <div class="tip-check-box${isDone?' done':''}" style="color:${tip.color};border-color:${tip.color}"></div>
+          </div>
+          <p style="font-size:12px;color:rgba(255,255,255,.4);line-height:1.65">${tip.body}</p>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  const b=document.getElementById('tipsDoneBanner');
+  b.innerHTML=done===TIPS.length?`<div class="tip-done-banner" style="background:rgba(255,184,48,.1);border:1px solid rgba(255,184,48,.4)"><div style="font-size:44px;margin-bottom:8px">🏆</div><div style="font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;color:var(--a);text-shadow:0 0 18px var(--a)">ยอดเยี่ยมมาก!</div><p style="font-size:13px;color:rgba(255,255,255,.4);margin-top:5px">คุณดูแลตัวเองครบทุกข้อแล้ว — ไฟกำลังกลับมา ✦</p></div>`:'';
+  updateNavBadges();
+}
+function toggleTip(i){S.tipsDone[i]=!S.tipsDone[i];save();renderTips();if(S.tipsDone[i])pCheer();}
+
+/* ══ ADD MODAL ══ */
+function openModal(){document.getElementById('modalWrap').classList.add('open');setMTab('media',document.querySelector('.m-tab'));}
+function closeModal(){document.getElementById('modalWrap').classList.remove('open');filePreview=null;ytSel=null;sndSel=null;}
+function setMTab(tab,btn){mTab=tab;document.querySelectorAll('.m-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderModalBody();}
+
+function renderModalBody(){
+  const el=document.getElementById('mBody');
+  if(mTab==='media'){
+    el.innerHTML=`
+      <div class="drop-zone" id="dz" onclick="document.getElementById('fi').click()">
+        <div id="dzContent"><div class="dz-icon">📎</div><div class="dz-text">ลากไฟล์มาวาง หรือคลิกเลือก</div><div class="dz-hint">JPG · PNG · GIF · MP4 · WebM</div></div>
+      </div>
+      <input type="file" id="fi" accept="image/*,video/*,.gif" style="display:none" onchange="handleFile(this)"/>
+      <div class="div-line"><span>หรือใส่ URL</span></div>
+      <div class="m-field"><input type="url" id="urlIn" placeholder="URL รูป · GIF · YouTube · วิดีโอ..."/></div>
+      <div class="m-field"><input type="text" id="urlName" placeholder="ชื่อที่แสดง (ไม่บังคับ)"/></div>
+      <div class="cors-tip">💡 <strong>Imgur</strong> หรือ <strong>Giphy</strong> แสดงผลได้ดีที่สุด สำหรับไฟล์จากเครื่องให้ใช้ปุ่มอัปโหลดด้านบน</div>
+      <button class="m-submit" onclick="submitMedia()">⚡ เพิ่มลงบอร์ด</button>`;
+    setupDZ();
+  }else if(mTab==='quote'){
+    el.innerHTML=`
+      <div class="q-presets">${QUOTES.map((q,i)=>`<button class="q-preset" onclick="selQ(${i})">ตย.${i+1}</button>`).join('')}</div>
+      <div class="q-preview" id="qPrev"></div>
+      <div class="m-field"><textarea id="qTxt" rows="3" placeholder="พิมพ์คำพูดที่ปลุกใจคุณ..."></textarea></div>
+      <button class="m-submit" onclick="submitQuote()">⚡ เพิ่มลงบอร์ด</button>`;
+    document.getElementById('qTxt').addEventListener('input',e=>{document.getElementById('qPrev').textContent=e.target.value?`"${e.target.value}"`:''});
+  }else if(mTab==='youtube'){
+    el.innerHTML=`<div class="yt-list">${YT_SONGS.map(s=>`<div class="yt-item" id="yi_${s.ytId}" onclick="selYT('${s.ytId}')"><span style="font-size:20px">${s.emoji}</span><div><div class="yt-title">${s.title}</div><div class="yt-artist">${s.artist}</div></div><span class="yt-check">✓</span></div>`).join('')}</div><button class="m-submit" onclick="submitYT()">⚡ เพิ่มลงบอร์ด</button>`;
+  }else if(mTab==='sound'){
+    el.innerHTML=`<div class="snd-grid2">${SOUNDS.map(s=>`<div class="snd-item2" id="si_${s.id}" onclick="selSnd('${s.id}')"><span style="font-size:26px">${s.emoji}</span><span style="font-size:12px;color:${s.color};font-family:'Sarabun',sans-serif">${s.label}</span></div>`).join('')}</div><button class="m-submit" onclick="submitSnd()">⚡ เพิ่มลงบอร์ด</button>`;
+  }
+}
+
+function setupDZ(){
+  const dz=document.getElementById('dz');if(!dz)return;
+  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+  dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+  dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f){const dt=new DataTransfer();dt.items.add(f);document.getElementById('fi').files=dt.files;handleFile(document.getElementById('fi'));}});
+}
+function handleFile(input){
+  const file=input.files[0];if(!file)return;
+  const url=URL.createObjectURL(file);
+  const mt=file.type.startsWith('video')?'video':'image';
+  filePreview={url,name:file.name,mediaType:mt};
+  document.getElementById('dzContent').innerHTML=mt==='video'
+    ?`<video class="prev-vid" src="${url}" controls></video><p class="prev-ok">✓ ${escHtml(file.name)}</p>`
+    :`<img class="prev-img" src="${url}"/><p class="prev-ok">✓ ${escHtml(file.name)}</p>`;
+}
+function selQ(i){document.getElementById('qTxt').value=QUOTES[i];document.getElementById('qPrev').textContent=`"${QUOTES[i]}"`;}
+function selYT(id){ytSel=id;document.querySelectorAll('.yt-item').forEach(e=>e.classList.toggle('sel',e.id==='yi_'+id));}
+function selSnd(id){sndSel=id;document.querySelectorAll('.snd-item2').forEach(e=>e.classList.toggle('sel',e.id==='si_'+id));sfx[id]&&sfx[id]();}
+
+function submitMedia(){
+  if(filePreview){addItem({type:'media',...filePreview});closeModal();return;}
+  const url=(document.getElementById('urlIn').value||'').trim();if(!url)return;
+  const name=(document.getElementById('urlName').value||'').trim()||url.split('/').pop()||'สื่อ';
+  const mt=isVid(url)||isYT(url)?'video':'image';
+  addItem({type:'media',url,name,mediaType:mt});closeModal();
+}
+function submitQuote(){const t=(document.getElementById('qTxt').value||'').trim();if(!t)return;addItem({type:'quote',text:t});closeModal();}
+function submitYT(){if(!ytSel)return;const s=YT_SONGS.find(x=>x.ytId===ytSel);if(s)addItem({type:'youtube',...s});closeModal();}
+function submitSnd(){if(!sndSel)return;addItem({type:'sound',soundId:sndSel});closeModal();}
+
+/* ══ INIT ══ */
+renderBoard();renderColTabs();renderMood();renderStats();updateNavBadges();
+document.getElementById('lightbox').addEventListener('click',e=>{if(e.target===document.getElementById('lightbox'))closeLightbox();});
+setInterval(renderMood,60000);
+
+/* ignite flash style */
+const st=document.createElement('style');
+st.textContent=`@keyframes igniteFlash{0%{box-shadow:none}30%{box-shadow:0 0 40px rgba(180,124,255,.9)}100%{box-shadow:none}}`;
+document.head.appendChild(st);
+</script>
+</body>
+</html>
